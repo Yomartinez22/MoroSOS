@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="moroSOS" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>moroSOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --card: #1e1e1e;
+      --border: #2a2a2a;
+      --accent: #c8f135;
+      --accent-dim: rgba(200,241,53,0.12);
+      --accent-mid: rgba(200,241,53,0.25);
+      --danger: #ff5c5c;
+      --danger-dim: rgba(255,92,92,0.12);
+      --muted: #555;
+      --text: #f0f0f0;
+      --text-sub: #888;
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(var(--safe-bottom) + 80px);
+      overscroll-behavior: none;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      padding: 24px 20px 16px;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .app-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+    }
+
+    .total-badge {
+      background: var(--accent);
+      color: #0d0d0d;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .header-amount {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-top: 10px;
+      color: var(--accent);
+    }
+
+    .header-amount span {
+      font-size: 28px;
+      letter-spacing: -1px;
+      opacity: 0.6;
+    }
+
+    .header-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 14px 20px 0;
+    }
+
+    .tab {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d0d0d;
+    }
+
+    /* ── CONTENT ── */
+    .content { padding: 16px 20px; }
+
+    /* ── EMPTY ── */
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-sub);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty h3 { font-size: 18px; color: var(--text); margin-bottom: 6px; }
+    .empty p { font-size: 14px; line-height: 1.5; }
+
+    /* ── FRIEND CARD ── */
+    .friend-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .friend-header {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .friend-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1.5px solid var(--accent-mid);
+    }
+
+    .friend-info { flex: 1; min-width: 0; }
+    .friend-name {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .friend-summary {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .friend-total {
+      font-family: 'DM Mono', monospace;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .friend-total.zero { color: var(--text-sub); text-decoration: line-through; }
+
+    .friend-chevron {
+      color: var(--text-sub);
+      font-size: 12px;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .friend-card.open .friend-chevron { transform: rotate(180deg); }
+
+    /* ── DEBTS LIST ── */
+    .debts-list {
+      display: none;
+      border-top: 1px solid var(--border);
+    }
+    .friend-card.open .debts-list { display: block; }
+
+    .debt-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      transition: opacity 0.3s;
+    }
+    .debt-item:last-child { border-bottom: none; }
+    .debt-item.paid { opacity: 0.35; }
+
+    .debt-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      font-size: 11px;
+    }
+    .debt-item.paid .debt-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d0d0d;
+    }
+
+    .debt-info { flex: 1; min-width: 0; }
+    .debt-desc {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .debt-item.paid .debt-desc { text-decoration: line-through; }
+    .debt-date {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .debt-amount {
+      font-family: 'DM Mono', monospace;
+      font-size: 15px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .debt-delete {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px;
+      transition: color 0.2s;
+      flex-shrink: 0;
+    }
+    .debt-delete:hover { color: var(--danger); }
+
+    /* ── CARD ACTIONS ── */
+    .card-actions {
+      padding: 10px 16px 14px;
+      display: flex;
+      gap: 8px;
+    }
+    .btn-add-debt {
+      flex: 1;
+      background: var(--accent-dim);
+      border: 1px dashed rgba(200,241,53,0.3);
+      color: var(--accent);
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-add-debt:hover { background: var(--accent-mid); }
+
+    .btn-delete-friend {
+      background: var(--danger-dim);
+      border: 1px solid rgba(255,92,92,0.2);
+      color: var(--danger);
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    /* ── FAB ── */
+    .fab {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 24px);
+      right: 20px;
+      width: 58px;
+      height: 58px;
+      background: var(--accent);
+      color: #0d0d0d;
+      border: none;
+      border-radius: 50%;
+      font-size: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 24px rgba(200,241,53,0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+      z-index: 20;
+    }
+    .fab:active { transform: scale(0.93); }
+
+    /* ── MODAL ── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      align-items: flex-end;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      border-top: 1px solid var(--border);
+      padding: 24px 20px calc(var(--safe-bottom) + 24px);
+      width: 100%;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .overlay.visible .modal {
+      transform: translateY(0);
+    }
+
+    .modal-handle {
+      width: 36px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      margin: 0 auto 20px;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      padding: 13px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    .form-input:focus { border-color: var(--accent); }
+    .form-input::placeholder { color: var(--muted); }
+
+    .amount-wrap { position: relative; }
+    .amount-wrap .currency {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      font-family: 'DM Mono', monospace;
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .amount-wrap .form-input { padding-left: 30px; font-family: 'DM Mono', monospace; }
+
+    .friend-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .friend-chip {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--text-sub);
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .friend-chip.selected {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .new-friend-input {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .new-friend-input .form-input { flex: 1; }
+    .btn-add-name {
+      background: var(--accent);
+      color: #0d0d0d;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 13px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--accent);
+      color: #0d0d0d;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 16px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+    .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .paid-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      margin: 8px 0 10px;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 70px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--accent);
+      color: #0d0d0d;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      z-index: 99;
+      opacity: 0;
+      transition: all 0.3s;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── STATS ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .stat-value.accent { color: var(--accent); }
+
+    /* ── LOGO ── */
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .logo-block {}
+    .logo-text {
+      display: flex;
+      align-items: baseline;
+      line-height: 1;
+    }
+    .logo-moro {
+      font-family: 'Syne', sans-serif;
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+    .logo-sos {
+      font-family: 'DM Mono', monospace;
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 1px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-mid);
+      border-radius: 6px;
+      padding: 1px 6px 2px;
+      margin-left: 4px;
+      position: relative;
+      top: -1px;
+    }
+    .logo-tagline {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo-wrap">
+      <!-- Logo mark: coin with SOS signal waves -->
+      <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Outer glow ring -->
+        <circle cx="20" cy="20" r="19" stroke="#c8f135" stroke-width="1" stroke-opacity="0.2"/>
+        <!-- Coin body -->
+        <circle cx="20" cy="20" r="15" fill="#1e1e1e" stroke="#c8f135" stroke-width="1.5"/>
+        <!-- Euro symbol -->
+        <text x="20" y="25" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="14" fill="#c8f135">€</text>
+        <!-- SOS pulse arcs top-right -->
+        <path d="M28 8 Q33 13 33 20" stroke="#c8f135" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.9"/>
+        <path d="M30.5 5.5 Q38 12 38 20" stroke="#c8f135" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.5"/>
+      </svg>
+      <div class="logo-block">
+        <div class="logo-text">
+          <span class="logo-moro">moro</span><span class="logo-sos">SOS</span>
+        </div>
+        <div class="logo-tagline">¿quién te debe?</div>
+      </div>
+    </div>
+    <div class="total-badge" id="totalBadge">€0.00</div>
+  </div>
+  <div class="header-amount">
+    <span>€</span><span id="totalAmount">0.00</span>
+  </div>
+  <div class="header-sub" id="headerSub">Nadie te debe nada (de momento)</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="setTab('pending')">Pendiente</button>
+  <button class="tab" onclick="setTab('paid')">Pagado</button>
+  <button class="tab" onclick="setTab('stats')">Resumen</button>
+</div>
+
+<div class="content" id="content"></div>
+
+<button class="fab" onclick="openModal()" title="Añadir deuda">＋</button>
+
+<div class="overlay" id="overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nueva deuda</div>
+
+    <div class="form-group">
+      <label class="form-label">¿Quién te debe?</label>
+      <div class="friend-chips" id="friendChips"></div>
+      <div class="new-friend-input">
+        <input class="form-input" id="newFriendInput" type="text" placeholder="Nuevo amigo/a..." autocomplete="off" />
+        <button class="btn-add-name" onclick="addFriendChip()">Añadir</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">¿De qué?</label>
+      <input class="form-input" id="debtDesc" type="text" placeholder="Cena, gasolina, entrada..." autocomplete="off" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Importe</label>
+      <div class="amount-wrap">
+        <span class="currency">€</span>
+        <input class="form-input" id="debtAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" />
+      </div>
+    </div>
+
+    <button class="btn-submit" id="submitBtn" onclick="submitDebt()">Guardar deuda 💸</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('meDebenData') || '{"friends":[],"debts":[]}');
+let currentTab = 'pending';
+let selectedFriend = null;
+let openCards = new Set();
+
+function save() {
+  localStorage.setItem('meDebenData', JSON.stringify(data));
+}
+
+function formatMoney(n) {
+  return Number(n).toFixed(2);
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+}
+
+function initials(name) {
+  return name.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach((el,i) => {
+    el.classList.toggle('active', ['pending','paid','stats'][i] === tab);
+  });
+  render();
+}
+
+function render() {
+  updateHeader();
+  const c = document.getElementById('content');
+  if (currentTab === 'pending') c.innerHTML = renderPending();
+  else if (currentTab === 'paid') c.innerHTML = renderPaidView();
+  else c.innerHTML = renderStats();
+}
+
+function updateHeader() {
+  const pending = data.debts.filter(d => !d.paid);
+  const total = pending.reduce((s,d) => s + Number(d.amount), 0);
+  document.getElementById('totalAmount').textContent = formatMoney(total);
+  document.getElementById('totalBadge').textContent = '€' + formatMoney(total);
+  const count = pending.length;
+  document.getElementById('headerSub').textContent = count === 0
+    ? 'Nadie te debe nada (de momento) 🎉'
+    : `${count} deuda${count!==1?'s':''} pendiente${count!==1?'s':''}`;
+}
+
+function renderPending() {
+  const friends = data.friends.filter(f =>
+    data.debts.some(d => d.friendId === f.id && !d.paid)
+  );
+  if (friends.length === 0) {
+    return `<div class="empty"><div class="empty-icon">🤝</div><h3>¡Todo al día!</h3><p>Toca el botón + para<br/>registrar una deuda nueva.</p></div>`;
+  }
+  return friends.map(f => renderFriendCard(f, false)).join('');
+}
+
+function renderPaidView() {
+  const friends = data.friends.filter(f =>
+    data.debts.some(d => d.friendId === f.id && d.paid)
+  );
+  if (friends.length === 0) {
+    return `<div class="empty"><div class="empty-icon">💳</div><h3>Sin cobros</h3><p>Aquí aparecerán las deudas<br/>que hayas marcado como pagadas.</p></div>`;
+  }
+  return `<div class="paid-section-title">Cobrado ✓</div>` + friends.map(f => renderFriendCard(f, true)).join('');
+}
+
+function renderFriendCard(friend, showPaid) {
+  const debts = data.debts.filter(d => d.friendId === friend.id && d.paid === showPaid);
+  if (debts.length === 0) return '';
+  const total = debts.reduce((s,d) => s + Number(d.amount), 0);
+  const isOpen = openCards.has(friend.id + (showPaid?'-paid':''));
+  const cardKey = friend.id + (showPaid?'-paid':'');
+
+  const debtsHtml = debts.map(d => `
+    <div class="debt-item ${d.paid?'paid':''}" id="debt-${d.id}">
+      <div class="debt-check" onclick="togglePaid('${d.id}')">
+        ${d.paid ? '✓' : ''}
+      </div>
+      <div class="debt-info">
+        <div class="debt-desc">${escHtml(d.desc)}</div>
+        <div class="debt-date">${formatDate(d.date)}</div>
+      </div>
+      <div class="debt-amount">€${formatMoney(d.amount)}</div>
+      <button class="debt-delete" onclick="deleteDebt('${d.id}')">✕</button>
+    </div>
+  `).join('');
+
+  return `
+    <div class="friend-card ${isOpen?'open':''}" id="card-${cardKey}">
+      <div class="friend-header" onclick="toggleCard('${cardKey}')">
+        <div class="friend-avatar">${initials(friend.name)}</div>
+        <div class="friend-info">
+          <div class="friend-name">${escHtml(friend.name)}</div>
+          <div class="friend-summary">${debts.length} deuda${debts.length!==1?'s':''}</div>
+        </div>
+        <div class="friend-total ${total===0?'zero':''}">€${formatMoney(total)}</div>
+        <div class="friend-chevron">▼</div>
+      </div>
+      <div class="debts-list">${debtsHtml}
+        ${!showPaid ? `<div class="card-actions">
+          <button class="btn-add-debt" onclick="openModalForFriend('${friend.id}')">＋ Añadir deuda</button>
+          <button class="btn-delete-friend" onclick="deleteFriend('${friend.id}')">Borrar</button>
+        </div>` : ''}
+      </div>
+    </div>`;
+}
+
+function renderStats() {
+  const allDebts = data.debts;
+  if (allDebts.length === 0) {
+    return `<div class="empty"><div class="empty-icon">📊</div><h3>Sin datos aún</h3><p>Añade deudas para ver el resumen.</p></div>`;
+  }
+  const totalPending = allDebts.filter(d=>!d.paid).reduce((s,d)=>s+Number(d.amount),0);
+  const totalPaid = allDebts.filter(d=>d.paid).reduce((s,d)=>s+Number(d.amount),0);
+  const topFriend = data.friends.map(f => ({
+    name: f.name,
+    total: allDebts.filter(d=>d.friendId===f.id&&!d.paid).reduce((s,d)=>s+Number(d.amount),0)
+  })).sort((a,b)=>b.total-a.total)[0];
+
+  const rows = data.friends.map(f => {
+    const p = allDebts.filter(d=>d.friendId===f.id&&!d.paid).reduce((s,d)=>s+Number(d.amount),0);
+    const paid = allDebts.filter(d=>d.friendId===f.id&&d.paid).reduce((s,d)=>s+Number(d.amount),0);
+    if (p+paid===0) return '';
+    return `<div class="debt-item">
+      <div class="friend-avatar" style="width:36px;height:36px;font-size:15px;">${initials(f.name)}</div>
+      <div class="debt-info"><div class="debt-desc">${escHtml(f.name)}</div>
+      <div class="debt-date">Cobrado: €${formatMoney(paid)}</div></div>
+      <div class="debt-amount" style="color:var(--accent)">€${formatMoney(p)}</div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Pendiente</div>
+        <div class="stat-value accent">€${formatMoney(totalPending)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cobrado</div>
+        <div class="stat-value">€${formatMoney(totalPaid)}</div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Amigos</div>
+        <div class="stat-value">${data.friends.length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Mayor deudor</div>
+        <div class="stat-value" style="font-size:15px;font-family:'Syne',sans-serif;font-weight:700">${topFriend&&topFriend.total>0?escHtml(topFriend.name):'—'}</div>
+      </div>
+    </div>
+    <div class="paid-section-title">Por amigo</div>
+    <div class="friend-card">${rows || '<div class="debt-item"><div class="debt-info"><div class="debt-desc" style="color:var(--text-sub)">Sin datos</div></div></div>'}</div>
+  `;
+}
+
+function toggleCard(key) {
+  if (openCards.has(key)) openCards.delete(key);
+  else openCards.add(key);
+  render();
+}
+
+function togglePaid(debtId) {
+  const d = data.debts.find(x => x.id === debtId);
+  if (!d) return;
+  d.paid = !d.paid;
+  save();
+  showToast(d.paid ? '✓ Marcado como pagado' : '↩ Marcado como pendiente');
+  render();
+}
+
+function deleteDebt(debtId) {
+  if (!confirm('¿Eliminar esta deuda?')) return;
+  data.debts = data.debts.filter(d => d.id !== debtId);
+  save();
+  showToast('Deuda eliminada');
+  render();
+}
+
+function deleteFriend(friendId) {
+  const f = data.friends.find(x => x.id === friendId);
+  if (!confirm(`¿Eliminar a ${f?.name} y todas sus deudas?`)) return;
+  data.friends = data.friends.filter(x => x.id !== friendId);
+  data.debts = data.debts.filter(d => d.friendId !== friendId);
+  save();
+  showToast('Amigo/a eliminado/a');
+  render();
+}
+
+function openModal(preselectedId) {
+  selectedFriend = preselectedId || null;
+  renderFriendChips();
+  document.getElementById('debtDesc').value = '';
+  document.getElementById('debtAmount').value = '';
+  document.getElementById('newFriendInput').value = '';
+  document.getElementById('overlay').classList.add('visible');
+  setTimeout(() => document.getElementById('debtDesc').focus(), 350);
+}
+
+function openModalForFriend(id) {
+  openModal(id);
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('visible');
+  selectedFriend = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('overlay')) closeModal();
+}
+
+function renderFriendChips() {
+  const c = document.getElementById('friendChips');
+  c.innerHTML = data.friends.map(f => `
+    <div class="friend-chip ${selectedFriend===f.id?'selected':''}" onclick="selectFriendChip('${f.id}')">
+      ${escHtml(f.name)}
+    </div>`).join('');
+}
+
+function selectFriendChip(id) {
+  selectedFriend = id;
+  renderFriendChips();
+}
+
+function addFriendChip() {
+  const inp = document.getElementById('newFriendInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  if (data.friends.some(f => f.name.toLowerCase() === name.toLowerCase())) {
+    showToast('Ese amigo ya existe');
+    return;
+  }
+  const id = 'f_' + Date.now();
+  data.friends.push({ id, name });
+  save();
+  selectedFriend = id;
+  inp.value = '';
+  renderFriendChips();
+}
+
+function submitDebt() {
+  const desc = document.getElementById('debtDesc').value.trim();
+  const amount = parseFloat(document.getElementById('debtAmount').value);
+
+  if (!selectedFriend) { showToast('Elige quién te debe 👆'); return; }
+  if (!desc) { showToast('¿De qué es la deuda?'); return; }
+  if (!amount || amount <= 0) { showToast('Pon un importe válido'); return; }
+
+  data.debts.push({
+    id: 'd_' + Date.now(),
+    friendId: selectedFriend,
+    desc,
+    amount,
+    paid: false,
+    date: new Date().toISOString()
+  });
+  save();
+  closeModal();
+  setTab('pending');
+  showToast('¡Deuda guardada! 💸');
+  openCards.add(selectedFriend);
+  render();
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && document.getElementById('overlay').classList.contains('visible')) submitDebt();
+  if (e.key === 'Enter' && document.activeElement === document.getElementById('newFriendInput')) {
+    e.preventDefault(); addFriendChip();
+  }
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+render();
+</script>
+</body>
+</html>
